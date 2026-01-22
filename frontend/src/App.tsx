@@ -1,22 +1,23 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import GoogleCallback from './pages/GoogleCallback';
+import Dashboard from './pages/Dashboard';
 
 // A simple Home component for testing
-const Home = () => {
-  const logout = () => {
-    localStorage.removeItem('jwt');
-    window.location.href = '/login';
-  };
+// const Home = () => {
+//   const logout = () => {
+//     localStorage.removeItem('jwt');
+//     window.location.href = '/login';
+//   };
 
-  return (
-    <div style={{ padding: '20px' }}>
-      <h1>Dashboard</h1>
-      <p>You are logged in!</p>
-      <button onClick={logout}>Logout</button>
-    </div>
-  );
-};
+//   return (
+//     <div style={{ padding: '20px' }}>
+//       <h1>Dashboard</h1>
+//       <p>You are logged in!</p>
+//       <button onClick={logout}>Logout</button>
+//     </div>
+//   );
+// };
 
 // Protected Route Wrapper
 const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
@@ -40,7 +41,7 @@ function App() {
           path="/" 
           element={
             <ProtectedRoute>
-              <Home />
+              <Dashboard />
             </ProtectedRoute>
           } 
         />
