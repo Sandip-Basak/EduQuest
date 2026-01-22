@@ -77,7 +77,7 @@ const CourseDetail = () => {
   if (!course) return <div className="p-8 text-center text-red-500">Course not found</div>;
 
   return (
-    <div className="container min-h-[calc(100vh-4rem)] max-w-screen-2xl p-4 md:p-8">
+    <div className="container mx-auto min-h-[calc(100vh-4rem)] max-w-screen-2xl p-4 md:p-8">
       <div className="grid gap-8 lg:grid-cols-12 h-full">
 
         {/* LEFT SIDE: Video Player & Context */}

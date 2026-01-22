@@ -37,7 +37,7 @@ const Dashboard = () => {
     }
 
     return (
-        <div className="container py-10 px-4 md:px-8 max-w-screen-2xl">
+        <div className="container mx-auto py-10 px-4 md:px-8 max-w-screen-2xl">
             <div className="mb-8 flex items-center justify-between">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">Explore Courses</h1>
