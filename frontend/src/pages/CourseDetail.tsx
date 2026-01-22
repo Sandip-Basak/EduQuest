@@ -37,13 +37,7 @@ const CourseDetail = () => {
         // If our backend security works, this returns [] if unpaid, and [lessons] if paid.
         const accessRes = await api.get(`/lessons`, {
           params: {
-            filters: {
-              section: {
-                course: {
-                  documentId: id 
-                }
-              }
-            }
+            'filters[section][course][documentId][$eq]': id
           }
         });
 
