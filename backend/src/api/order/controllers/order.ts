@@ -78,4 +78,48 @@ export default factories.createCoreController('api::order.order', ({ strapi }) =
       return { error: 'Unable to create checkout session' };
     }
   },
+
+  async confirm(ctx) {
+    const { session_id } = ctx.request.body;
+
+    try {
+      // 1. Retrieve the session from Stripe to verify status
+      const session = await stripe.checkout.sessions.retrieve(session_id);
+
+      if (session.payment_status === 'paid') {
+        // 2. Find the order with this session ID
+        const orders = await strapi.entityService.findMany('api::order.order', {
+          filters: { checkout_session: session_id },
+        });
+
+        // Handle array vs object response (Strapi v4 vs v5 quirks)
+        // @ts-ignore
+        const order = Array.isArray(orders) ? orders[0] : orders.results?.[0];
+
+        if (order) {
+          // 3. Update status to 'paid'
+          // Note: Use 'documentId' for v5, or 'id' for v4. 
+          // We try to handle both or assume standard ID for now.
+          // const idToUpdate = order.documentId || order.id;
+          // const updatedOrder = await strapi.entityService.update('api::order.order', idToUpdate, {
+          //   data: { order_status: 'paid' },
+          // });
+          const idToUpdate = order.documentId || order.id;
+          await strapi.documents('api::order.order').update({
+            documentId: idToUpdate,
+            data: { order_status: 'paid' },
+          });
+          
+          return { status: 'success' };
+        } else {
+          return ctx.notFound('Order not found');
+        }
+      } else {
+        return ctx.badRequest('Payment not completed');
+      }
+    } catch (err) {
+      return ctx.internalServerError('Error verifying payment');
+    }
+  },
 }));
+

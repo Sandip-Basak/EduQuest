@@ -14,3 +14,24 @@ export interface Course {
   slug: string;
   cover_image: StrapiImage | null; // Adjust based on your console log
 }
+
+export interface Lesson {
+  id: number;
+  documentId: string;
+  title: string;
+  type: 'video' | 'pdf' | 'link';
+  video_url?: string; // Optional because it might be hidden if not paid
+  duration_seconds?: number;
+}
+
+export interface Section {
+  id: number;
+  documentId: string;
+  title: string;
+  order: number;
+  lessons: Lesson[];
+}
+
+export interface CourseDetail extends Course {
+  sections: Section[];
+}
