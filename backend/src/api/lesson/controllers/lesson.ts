@@ -27,16 +27,17 @@ export default factories.createCoreController('api::lesson.lesson', ({ strapi })
     const paidOrders = await strapi.entityService.findMany('api::order.order', {
       filters: {
         user: user.id,
-        status: 'paid',
+        order_status: 'paid', // Corrected from 'status' to 'order_status'
       },
       populate: ['course'],
     });
 
     // Extract the Course IDs from the orders
     // Depending on Strapi version, findMany might return { results: [] } or just []
+    console.log(paidOrders);
+    // @ts-ignore
+    const ordersArray = Array.isArray(paidOrders) ? paidOrders : paidOrders.results;
 
-    const ordersArray = Array.isArray(paidOrders) ? paidOrders : paidOrders.results; 
-    
     // We map over the orders to get the course IDs
     // Using explicit any for 'o' here to avoid complex generic typing for the Course entity
     const paidCourseIds = ordersArray.map((o: any) => o.course?.id).filter((id) => !!id);
