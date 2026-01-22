@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const GoogleCallback = () => {
@@ -8,34 +8,39 @@ const GoogleCallback = () => {
   useEffect(() => {
     if (!location.search) return;
 
-    // Fetch the full callback URL from Strapi manually to see the user object
     const fetchUserData = async () => {
       try {
         const params = new URLSearchParams(location.search);
         const accessToken = params.get('access_token');
-        
-        // We use the access_token to ask Strapi for the final JWT + User
+
         const res = await fetch(`http://localhost:1337/api/auth/google/callback?access_token=${accessToken}`);
         const data = await res.json();
 
-        // console.log("Strapi Auth Response:", data); // <--- CHECK THIS IN CONSOLE
-
         if (data.jwt) {
           localStorage.setItem('jwt', data.jwt);
-          localStorage.setItem('user', JSON.stringify(data.user)); // Save basic user info
+          localStorage.setItem('user', JSON.stringify(data.user));
           window.location.href = '/';
         } else {
           console.error("No JWT returned");
+          navigate('/login');
         }
       } catch (err) {
         console.error("Login Error:", err);
+        navigate('/login');
       }
     };
 
     fetchUserData();
   }, [location, navigate]);
 
-  return <div>Finalizing login...</div>;
+  return (
+    <div className="flex h-screen w-full items-center justify-center bg-background">
+      <div className="flex flex-col items-center gap-4">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <p className="text-muted-foreground">Finalizing secure login...</p>
+      </div>
+    </div>
+  );
 };
 
 export default GoogleCallback;

@@ -1,7 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import api from '../lib/axios';
 import type { Course } from '../types';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../components/ui/Card';
+import { Button } from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
 
 const Dashboard = () => {
     const [courses, setCourses] = useState<Course[]>([]);
@@ -14,7 +18,6 @@ const Dashboard = () => {
                 // We populate the cover_image to get the URL
                 const { data } = await api.get('/courses?populate=cover_image');
                 setCourses(data.data);
-                console.log(data.data)
             } catch (error) {
                 console.error('Error fetching courses:', error);
             } finally {
@@ -25,60 +28,72 @@ const Dashboard = () => {
         fetchCourses();
     }, []);
 
-    if (loading) return <div>Loading courses...</div>;
+    if (loading) {
+        return (
+            <div className="flex h-[50vh] w-full items-center justify-center">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+            </div>
+        );
+    }
 
     return (
-        <div style={{ padding: '40px', maxWidth: '1200px', margin: '0 auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
-                <h1>Available Courses</h1>
-                <button onClick={() => {
-                    localStorage.removeItem('jwt');
-                    window.location.href = '/login';
-                }}>Logout</button>
+        <div className="container py-10 px-4 md:px-8 max-w-screen-2xl">
+            <div className="mb-8 flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">Explore Courses</h1>
+                    <p className="text-muted-foreground mt-2">Discover new skills and advance your career.</p>
+                </div>
             </div>
 
-            <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-                gap: '30px'
-            }}>
-                {courses.map((course) => {
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {courses.map((course, index) => {
                     // Try to access the URL. 
-                    // Note: Even in v5, images *might* still be slightly nested or flattened depending on settings.
-                    // We use optional chaining (?.url) to be safe.
-
-                    // OPTION A: If your console.log showed flat data
                     const imageUrl = course.cover_image?.url;
-
-                    // OPTION B: If Strapi v5 returns image as an array or object
-                    // const imageUrl = course.cover_image?.[0]?.url || course.cover_image?.url;
 
                     const fullImageUrl = imageUrl
                         ? `http://localhost:1337${imageUrl}`
                         : 'https://via.placeholder.com/300';
 
                     return (
-                        <div
+                        <motion.div
                             key={course.id}
-                            // ... rest of your styling ...
-                            onClick={() => navigate(`/course/${course.documentId}`)} // Use documentId for v5 routing usually
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: index * 0.1 }}
                         >
-                            <img
-                                src={fullImageUrl}
-                                alt={course.title} // Removed .attributes
-                                style={{ width: '100%', height: '200px', objectFit: 'cover' }}
-                            />
-                            <div style={{ padding: '20px' }}>
-                                <h3 style={{ margin: '0 0 10px 0' }}>{course.title}</h3>
-                                <p style={{ color: '#666', fontSize: '14px' }}>
-                                    ${course.price}
-                                </p>
-                                {/* ... Button ... */}
-                            </div>
-                        </div>
+                            <Card className="h-full overflow-hidden flex flex-col bg-card transition-shadow hover:shadow-lg">
+                                <div className="aspect-video w-full overflow-hidden relative group">
+                                    <img
+                                        src={fullImageUrl}
+                                        alt={course.title}
+                                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    />
+                                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                                <CardHeader className="flex-none p-5">
+                                    <div className="flex justify-between items-start gap-2">
+                                        <CardTitle className="line-clamp-1 text-lg">{course.title}</CardTitle>
+                                        <Badge variant="secondary" className="shrink-0">${course.price}</Badge>
+                                    </div>
+                                </CardHeader>
+                                <CardContent className="flex-1 p-5 pt-0">
+                                    <p className="line-clamp-3 text-sm text-muted-foreground">{course.description}</p>
+                                </CardContent>
+                                <CardFooter className="p-5 pt-0 mt-auto">
+                                    <Button className="w-full" onClick={() => navigate(`/course/${course.documentId}`)}>
+                                        View Course
+                                    </Button>
+                                </CardFooter>
+                            </Card>
+                        </motion.div>
                     );
                 })}
             </div>
+            {courses.length === 0 && (
+                <div className="mt-20 text-center text-muted-foreground">
+                    No courses available at the moment.
+                </div>
+            )}
         </div>
     );
 };
