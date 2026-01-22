@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import GoogleCallback from './pages/GoogleCallback';
 import Dashboard from './pages/Dashboard';
+import Home from './pages/Home';
 import CourseDetail from './pages/CourseDetail';
 import Success from './pages/Success';
 import Cancel from './pages/Cancel';
@@ -27,14 +28,8 @@ function App() {
 
         {/* Layout Wrapper for internal pages */}
         <Route element={<Layout />}>
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/" element={<Home />} />
+
           <Route
             path="/dashboard"
             element={
@@ -45,11 +40,7 @@ function App() {
           />
           <Route
             path="/course/:id"
-            element={
-              <ProtectedRoute>
-                <CourseDetail />
-              </ProtectedRoute>
-            }
+            element={<CourseDetail />}
           />
           <Route
             path="/success"
