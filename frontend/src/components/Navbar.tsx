@@ -34,13 +34,26 @@ export function Navbar() {
 
                     <div className="flex items-center space-x-2">
                         {isAuth ? (
-                            <Link to="/dashboard">
-                                <Button variant="ghost" size="icon">
-                                    <User className="h-5 w-5" />
+                            <div className="flex items-center gap-2">
+                                <Link to="/dashboard">
+                                    <Button variant="ghost" size="icon">
+                                        <User className="h-5 w-5" />
+                                    </Button>
+                                </Link>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                        localStorage.removeItem("jwt");
+                                        localStorage.removeItem("user");
+                                        window.location.href = "/";
+                                    }}
+                                >
+                                    Logout
                                 </Button>
-                            </Link>
+                            </div>
                         ) : (
-                            <Link to="/connect/google">
+                            <Link to="/login">
                                 <Button variant="default" size="sm" className="hidden sm:flex">
                                     Get Started
                                     <LogIn className="ml-2 h-4 w-4" />
