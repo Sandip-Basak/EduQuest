@@ -4,6 +4,7 @@ import GoogleCallback from './pages/GoogleCallback';
 import Dashboard from './pages/Dashboard';
 import CourseDetail from './pages/CourseDetail';
 import Success from './pages/Success';
+import Cancel from './pages/Cancel';
 
 // A simple Home component for testing
 // const Home = () => {
@@ -55,14 +56,22 @@ function App() {
             </ProtectedRoute>
           }
         />
-      <Route
-        path="/success"
-        element={
-          <ProtectedRoute>
-            <Success />
-          </ProtectedRoute>
-        }
-      />
+        <Route
+          path="/success"
+          element={
+            <ProtectedRoute>
+              <Success />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cancel"
+          element={
+            <ProtectedRoute>
+              <Cancel />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );
